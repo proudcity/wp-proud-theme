@@ -1,3 +1,7 @@
+## 2026.12.03.0735
+
+- Department and topic icon teasers (wp-proudcity#3019, WCAG 1.1.1): the decorative Font Awesome `<i>` in `templates/teaser-items/teaser-agency-icons.php` and `teaser-proud-topic-icons.php` now has `aria-hidden="true"`, so screen readers read only the link text. Both print the icon class through `\Proud\Core\sanitize_html_classes()` with a `?? ''` fallback. The agency template previously echoed `agency_icon` unescaped into the class attribute.
+
 ## 2026.11.05.1505
 
 - Meeting Calendar widget (wp-proudcity#2768): styles for the category color swatch in the meeting calendar filter (`.proud-meeting-calendar-swatch`), sized like wp-fullcalendar's `.wpfc-cat-icon`. Categories without a color show the Primary color, the same default the calendar uses.
