@@ -1,3 +1,7 @@
+## 2026.12.15.0714
+
+- Events Manager templates (pc-dev-issues#570, CVE-2026-145346): escape event and location fields that guests can submit. `plugins/events-manager/templates/event-single.php` printed the event name and slug raw into the add-to-calendar `data-title`/`data-slug` attributes, so a guest event named `x" onmouseover="..."` ran script on the single event page, even on Events Manager 7.10.1, whose own escaping does not reach our override template. They now use `esc_attr()`, and the location name and address use `esc_html()`. `lib/extras.php` `build_atcb_json()` escapes every `<add-to-calendar-button>` attribute with `esc_attr()`; `location` (a guest-supplied address) only had `sanitize_text_field()`, which leaves quotes. `events-list.php` escapes the title and permalink.
+
 ## 2026.12.03.0735
 
 - Department and topic icon teasers (wp-proudcity#3019, WCAG 1.1.1): the decorative Font Awesome `<i>` in `templates/teaser-items/teaser-agency-icons.php` and `teaser-proud-topic-icons.php` now has `aria-hidden="true"`, so screen readers read only the link text. Both print the icon class through `\Proud\Core\sanitize_html_classes()` with a `?? ''` fallback. The agency template previously echoed `agency_icon` unescaped into the class attribute.
