@@ -41,8 +41,8 @@
       <h3 class="margin-top-none">
         <span class="start-time"><?php echo $time ?></span>
         <?php if( !empty( $location ) ) :?>
-        <i aria-hidden="true" class="fa fa-caret-right icon-even-width text-center"></i> <span class="location"><?php echo $EM_Event->location->location_name  ?></span></h3>
-        <h6 class="margin-top-smaller"><?php echo $location ?></h6>
+        <i aria-hidden="true" class="fa fa-caret-right icon-even-width text-center"></i> <span class="location"><?php echo esc_html( $EM_Event->location->location_name ); ?></span></h3>
+        <h6 class="margin-top-smaller"><?php echo esc_html( $location ); ?></h6>
         <?php else: ?>
       </h3>
       <?php endif; ?>
@@ -51,7 +51,7 @@
         <li><a href="#register" class="btn btn-sm btn-default"><i aria-hidden="true" class="fa fa-calendar-check-o"></i> Register</a></li>
         <?php } //endif ?>
         <li><?php the_widget( 'ShareLinks', array( 'classes' => 'btn btn-sm btn-default'), array('widget_id'=>'arbitrary-instance-' . strtolower('events-share') ) ); ?></li>
-        <li><span class="addtocalendar" data-title="<?php print $EM_Event->event_name ?>" data-slug="<?php print $EM_Event->event_slug ?>">
+        <li><span class="addtocalendar" data-title="<?php echo esc_attr( $EM_Event->event_name ); ?>" data-slug="<?php echo esc_attr( $EM_Event->event_slug ); ?>">
           <?php Proud\Theme\Extras\get_atcb_button( $EM_Event, $location, $datetime ); ?>
         </span></li>
         <?php if ( ! empty( $location ) ) { ?>

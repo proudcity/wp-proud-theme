@@ -33,7 +33,7 @@ foreach ($events as $EM_Event){
       <div class="date-box"><?php echo date_i18n($datebox_format, strtotime( $EM_Event->start_date ) ) ?></div>
     </div>
     <div class="col-sm-10 col-xs-9">
-      <h3 class="h4"><a href="<?php echo get_permalink($EM_Event->post_id) ?>"><?php echo $EM_Event->post_title ?></a></h3>
+      <h3 class="h4"><a href="<?php echo esc_url( get_permalink( $EM_Event->post_id ) ); ?>"><?php echo esc_html( $EM_Event->post_title ); ?></a></h3>
       <p></p>
       <?php if ($EM_Event->bookings) { ?>
         <a href="#register" class="btn btn-xs btn-default"><i aria-hidden="true" class="fa fa-calendar-check-o"></i> Register</a>
