@@ -1,3 +1,7 @@
+## 2026.12.28.0845
+
+- WordPress 7.2 admin bar (wp-proudcity#3055): rebuilt `dist/styles/proud-vendor.css` and `editor.css` from proudcity-patterns so the WordPress logo's `.ab-icon` is hidden. 7.2 renders it as an inline SVG, which the old `:before { content: none }` rule did not reach.
+
 ## 2026.12.15.0714
 
 - Events Manager templates (pc-dev-issues#570, CVE-2026-145346): escape event and location fields that guests can submit. `plugins/events-manager/templates/event-single.php` printed the event name and slug raw into the add-to-calendar `data-title`/`data-slug` attributes, so a guest event named `x" onmouseover="..."` ran script on the single event page, even on Events Manager 7.10.1, whose own escaping does not reach our override template. They now use `esc_attr()`, and the location name and address use `esc_html()`. `lib/extras.php` `build_atcb_json()` escapes every `<add-to-calendar-button>` attribute with `esc_attr()`; `location` (a guest-supplied address) only had `sanitize_text_field()`, which leaves quotes. `events-list.php` escapes the title and permalink.
