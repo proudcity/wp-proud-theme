@@ -45,10 +45,17 @@ function parent_title() {
 function alert_bar() {
   if (get_option('alert_active')) {
     // @todo: get this in a template
+    // #2515: named region so the text sits in a landmark. Not role="alert", which
+    // would announce it on every page load.
     $html = do_shortcode( wp_kses_post( get_option('alert_message') ) );
     $severity = esc_attr(get_option('alert_severity'));
     $severity = str_replace(['danger', 'warning'], ['red', 'yellow'], $severity);
-    return '<div class="alert-banner proud-alert-banner text-center alert alert-'. $severity .'">' . stripslashes( $html ) . '</div>';
+    // An empty bar (the editor can leave <p>&nbsp;</p>) gets no landmark, which
+    // would only be noise.
+    $text = html_entity_decode( wp_strip_all_tags( $html, true ), ENT_QUOTES, 'UTF-8' );
+    $has_content = 1 === preg_match( '/[^\s\x{00A0}]/u', $text ) || false !== stripos( $html, '<img' );
+    $landmark = $has_content ? ' role="region" aria-label="' . esc_attr__( 'Site alert', 'proud' ) . '"' : '';
+    return '<div class="alert-banner proud-alert-banner text-center alert alert-'. $severity .'"' . $landmark . '>' . stripslashes( $html ) . '</div>';
   }
   return '';
 }
