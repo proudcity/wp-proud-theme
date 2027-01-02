@@ -710,25 +710,23 @@ function proud_text_color_on($hex)
 /**
  * Gets brightness value for color
  *
- * @param string $hex Supported formats: `#FFF`, `#FFFFFF`, `FFF`, `FFFFFF`
+ * @param string $hex Supported formats: `#FFF`, `#FFFFFF`
  * @param array $rgb
  *
- * @return boolean
+ * @return float 0 (black) to 255 (white); 0 when the color can't be read
  */
 function get_color_lightness($hex, $rgb = [])
 {
 
   if (!$rgb) {
-    $rgb = hex_to_rgb($hex);
+    $rgb = hex_to_rgb(proud_expand_hex_shorthand($hex));
   }
 
-  if (empty($rgb['r']) || empty($rgb['g']) || empty($rgb['b'])) {
-    $lightness = true;
-  } else {
-    $lightness = round(((intval($rgb['r']) * 299) + (intval($rgb['g']) * 587) + (intval($rgb['b']) * 114)) / 1000);
+  if (!$rgb) {
+    return 0;
   }
 
-  return $lightness;
+  return round(((intval($rgb['r']) * 299) + (intval($rgb['g']) * 587) + (intval($rgb['b']) * 114)) / 1000);
 }
 
 /**
@@ -815,7 +813,6 @@ function proud_customize_css()
   // Primary/highlight
   $color_primary = proud_hex_theme_mod('color_highlight', '#000000');
   $is_primary_light = is_light_color($color_primary);
-  $is_primary_extra_light = is_extra_light_color($color_primary);
   if ($is_primary_light) {
     $color_primary_hover = adjust_brightness($color_primary, -0.15);
   } else {
@@ -830,7 +827,6 @@ function proud_customize_css()
   // Secondary links
   $color_secondary = proud_hex_theme_mod('color_secondary', $navbar_background);
   $is_secondary_light = is_light_color($color_secondary);
-  $is_secondary_extra_light = is_extra_light_color($color_secondary);
   if (is_light_color($is_secondary_light)) {
     $color_secondary_hover = adjust_brightness($color_secondary, -0.15);
   } else {
@@ -861,14 +857,10 @@ function proud_customize_css()
   // Deal with menu active state
   $color_navbar_active = $color_secondary;
   $color_navbar_active_hover = $color_secondary_hover;
-  $is_navbar_active_light = $is_secondary_light;
-  $is_navbar_active_extra_light = $is_secondary_extra_light;
   if ($color_navbar_active == $navbar_background) {
     // If secondary is same color as bar...
     $color_navbar_active = $color_primary;
     $color_navbar_active_hover = $color_primary_hover;
-    $is_navbar_active_light = $is_primary_light;
-    $is_navbar_active_extra_light = false;
   }
 
 ?>
@@ -919,7 +911,7 @@ function proud_customize_css()
       border-color: <?php echo $link_color; ?>;
     }
 
-    <?php $menu_btn_fg = is_light_color($link_color) ? '#000' : '#fff'; ?>
+    <?php $menu_btn_fg = proud_text_color_on($link_color); ?>
     #menu-button:hover .hamburger-bars,
     #menu-button:hover .hamburger-bars:before,
     #menu-button:hover .hamburger-bars:after,
@@ -975,13 +967,14 @@ function proud_customize_css()
 
       .navbar-external .below .navbar-nav>.active>a,
       .navbar-external .below .navbar-nav>.active>a:hover,
-      .navbar-external .below .navbar-nav>.active>a:focus,
+      .navbar-external .below .navbar-nav>.active>a:focus {
+        color: <?php echo esc_html(proud_text_color_on($color_navbar_active)); ?> !important;
+      }
+
       .navbar-external .below .navbar-nav> :not(.active)>a:hover,
-      .navbar-external .below .navbar-nav> :not(.active)>a:focus {
-        <?php if ($is_navbar_active_light): ?><?php if ($is_navbar_active_extra_light): ?>color: #434343 !important;
-        <?php else: ?>color: #101010 !important;
-        <?php endif; ?><?php else: ?>color: #fff !important;
-        <?php endif; ?>
+      .navbar-external .below .navbar-nav> :not(.active)>a:focus,
+      .light-background-topnav .navbar-external .below .navbar-nav>.open:not(.active)>a {
+        color: <?php echo esc_html(proud_text_color_on($color_navbar_active_hover)); ?> !important;
       }
 
       .navbar-external .below .navbar-nav>.active>a,
@@ -991,7 +984,8 @@ function proud_customize_css()
       }
 
       .navbar-external .below .navbar-nav> :not(.active)>a:hover,
-      .navbar-external .below .navbar-nav> :not(.active)>a:focus {
+      .navbar-external .below .navbar-nav> :not(.active)>a:focus,
+      .light-background-topnav .navbar-external .below .navbar-nav>.open:not(.active)>a {
         background: <?php echo $color_navbar_active_hover; ?>;
       }
     }
@@ -1030,14 +1024,30 @@ function proud_customize_css()
       color: <?php echo esc_html($primary_text); ?> !important;
     }
 
+    /* proudcity-patterns' light-background rules remove the focus outline and
+       assume dark text works everywhere on a light site (wp-proudcity#3060). */
+    .light-background-topnav .navbar-external .navbar-nav>li>a:focus-visible,
+    .light-background-topnav-topbar .navbar-topbar a:focus-visible {
+      outline: 2px solid currentColor !important;
+      outline-offset: -4px;
+    }
+
+    .light-background-footer footer.page-footer a:not(.btn-primary):hover,
+    .light-background-footer footer.page-footer a:not(.btn-primary):focus {
+      color: <?php echo esc_html(proud_text_color_on(proud_hex_theme_mod('color_footer', '#333333'))); ?>;
+    }
+
+    .light-background-footer footer.page-footer a.btn-primary,
+    body.proud-navbar-transparent.light-background-topnav .jumbotron.jumbotron-inverse.jumbotron-simple:not(.jumbotron-image),
+    body.proud-navbar-transparent.light-background-topnav .jumbotron.jumbotron-inverse.jumbotron-simple:not(.jumbotron-image) :is(h1, .h1, h2, .h2) {
+      color: <?php echo esc_html($primary_text); ?> !important;
+    }
+
     /* Meeting calendar default; no !important so a per-category inline color wins. */
     .proud-meeting-calendar .fc-event {
       background-color: <?php echo $color_primary ?>;
       border-color: <?php echo $color_primary ?>;
-      <?php if ($is_primary_light): ?><?php if ($is_primary_extra_light): ?>color: #434343;
-      <?php else: ?>color: #101010;
-      <?php endif; ?><?php else: ?>color: #fff;
-      <?php endif; ?>
+      color: <?php echo esc_html($primary_text); ?>;
     }
 
     /* Same spacing as wp-fullcalendar's .wpfc-calendar-search. */
