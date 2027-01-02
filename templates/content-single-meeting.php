@@ -43,6 +43,7 @@ foreach (['agenda', 'agenda_packet', 'minutes'] as $field) {
   $item = [
     'id' => get_post_meta(absint($id), $field . '_attachment', true),
     'show_preview' => false,
+    'preview_id' => 'doc-preview-' . str_replace('_', '-', $field),
   ];
   if (!empty($item['id'])) {
     $item['url'] = wp_get_attachment_url($item['id']);
@@ -120,11 +121,11 @@ function printDocument($params)
       <?php //echo the_content()
       ?>
       <?php if (!empty($html_preview_url)): ?>
-        <iframe src="<?php echo esc_url($html_preview_url); ?>" title="<?php echo esc_attr(sprintf(__('HTML preview of %s'), $filename)); ?>" id="doc-preview" style="width:100%; height:900px;<?php if ($show_preview === 2): ?>display:none<?php endif; ?>;" frameborder="0" sandbox="allow-same-origin" loading="lazy" referrerpolicy="no-referrer"></iframe>
+        <iframe src="<?php echo esc_url($html_preview_url); ?>" title="<?php echo esc_attr(sprintf(__('HTML preview of %s', 'proud'), $filename)); ?>" id="<?php echo esc_attr($preview_id ?? 'doc-preview'); ?>" class="doc-preview" style="width:100%; height:900px;<?php if ($show_preview === 2): ?>display:none<?php endif; ?>;" frameborder="0" sandbox="allow-same-origin" loading="lazy" referrerpolicy="no-referrer"></iframe>
       <?php elseif ($show_preview === 'office'): ?>
-        <iframe src="https://view.officeapps.live.com/op/embed.aspx?src=<?php echo esc_url($src); ?>" style="width:100%; height:900px;<?php if ($show_preview === 2): ?>display:none<?php endif; ?>;" frameborder="0"></iframe>
+        <iframe src="https://view.officeapps.live.com/op/embed.aspx?src=<?php echo esc_url($src); ?>" title="<?php echo esc_attr(sprintf(__('Document preview of %s', 'proud'), $filename)); ?>" id="<?php echo esc_attr($preview_id ?? 'doc-preview'); ?>" class="doc-preview" style="width:100%; height:900px;<?php if ($show_preview === 2): ?>display:none<?php endif; ?>;" frameborder="0"></iframe>
       <?php elseif ($show_preview): ?>
-        <iframe src="//docs.google.com/gview?url=<?php echo esc_url($src); ?>&embedded=true" id="doc-preview" style="width:100%; height:900px;<?php if ($show_preview === 2): ?>display:none<?php endif; ?>;" frameborder="0"></iframe>
+        <iframe src="//docs.google.com/gview?url=<?php echo esc_url($src); ?>&embedded=true" title="<?php echo esc_attr(sprintf(__('Document preview of %s', 'proud'), $filename)); ?>" id="<?php echo esc_attr($preview_id ?? 'doc-preview'); ?>" class="doc-preview" style="width:100%; height:900px;<?php if ($show_preview === 2): ?>display:none<?php endif; ?>;" frameborder="0"></iframe>
       <?php endif; ?>
     </div>
   </div>
@@ -181,9 +182,9 @@ function printDocumentInfo($params)
       <li>
         <section class="widget widget-proud-share-links clearfix">
           <!--<div class="dropdown share">-->
-          <a class="btn btn-sm btn-default" href="#" id="share-meeting" data-toggle="dropdown"
-            aria-haspopup="true" aria-expanded="true"><i aria-hidden="true" class="fa fa-fw fa-share-alt"></i>Share</a>
-          <ul class="dropdown-menu" aria-labelledby="share-arbitrary-instance-events-share">
+          <a class="btn btn-sm btn-default" href="#" id="share-meeting" role="button" data-toggle="dropdown"
+            aria-haspopup="true" aria-expanded="false"><i aria-hidden="true" class="fa fa-fw fa-share-alt"></i>Share</a>
+          <ul class="dropdown-menu" aria-labelledby="share-meeting">
             <li><a title="Share on Facebook" href="https://www.facebook.com/sharer/sharer.php?u=<?php print urlencode($page_url); ?>" target="_blank"><i aria-hidden="true" class="fa fa-facebook-square fa-fw"></i> Facebook</a></li>
             <li><a title="Share on Twitter" href="https://twitter.com/share?url=<?php print urlencode($page_url); ?>"><i aria-hidden="true" class="fa fa-twitter-square fa-fw"></i> Twitter</a></li>
             <li><a title="Share by Email" href="mailto:?subject=<?php print urlencode($title); ?>&body=Read more: <?php print urlencode($page_url); ?>"><i aria-hidden="true" class="fa fa-envelope fa-fw"></i> Email</a>
@@ -318,7 +319,7 @@ if ('on' === get_option('meetings_time_display')) { ?>
         }
         printDocument($attachments['agenda_packet']);
       } ?>
-    </div></!-- /#tab-agenda-packet -->
+    </div><!-- /#tab-agenda-packet -->
 
   <?php endif; ?>
 
