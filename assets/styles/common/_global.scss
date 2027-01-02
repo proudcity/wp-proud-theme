@@ -4,3 +4,13 @@
   padding-left: 0;
   list-style: none;
 }
+
+// #2956: checkers such as WAVE measure clipped text against whatever is behind it
+// (a dark navbar, say). Colors only: .sr-only keeps it hidden, and focused skip
+// links keep their own style. clip only works on absolutely positioned elements and
+// .search-form label overrides that, so clip-path keeps the white box from painting.
+.sr-only:not(:focus):not(:focus-within) {
+  color: #000;
+  background-color: #fff;
+  clip-path: inset(50%);
+}
