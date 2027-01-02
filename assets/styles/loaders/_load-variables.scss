@@ -1,6 +1,6 @@
 
 // Proudcity-patterns (hide variables that variables-override takes ownership of)
-@forward "pattern-scss/local-variables" hide $page-section-spacing;
+@forward "pattern-scss/local-variables" hide $page-section-spacing, $light-back-topnav-color, $light-back-secondary-color, $light-back-highlight-color, $light-back-footer-color;
 
 // Local overrides — these win over pattern defaults
 @forward "../variables-override";

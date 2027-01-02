@@ -5,3 +5,10 @@ $main-sm-columns:       12;
 $sidebar-sm-columns:    3;
 
 $page-section-spacing: 25px;
+
+// Dark text on light backgrounds. Black, because the pattern default (#101010)
+// misses 4.5:1 on mid-tone colors. See proud_needs_dark_text() in functions.php.
+$light-back-topnav-color: #000;
+$light-back-secondary-color: #000;
+$light-back-highlight-color: #000;
+$light-back-footer-color: #000;

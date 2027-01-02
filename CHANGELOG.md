@@ -1,3 +1,11 @@
+## 2027.01.01.2053
+
+- Text on mid-tone site colors reads at 4.5:1 (wp-proudcity#3060, WCAG 1.4.3). `proud_needs_dark_text()` replaces the lightness test behind the `light-background-*` body classes: backgrounds where white misses 4.5:1, like `#00A99D`, now get dark text. Sites whose white text already passes keep it. Dark text on light backgrounds is black instead of `#101010`.
+- The simple Hero, inverse icon and button cards, side navigation hover, and navbar, top bar and footer action hover states follow the same rule. Cards that use Primary as text on white darken it just enough to pass.
+- Also readable now: Primary buttons in every state, toolbar and menu button hover, the current page in the top bar, headings and links in the simple Hero, and forms in the footer actions bar. With the transparent navbar, the bar and Hero box turn solid only where their text could miss 4.5:1 over a photo.
+
+References: https://github.com/proudcity/wp-proudcity/issues/3060
+
 ## 2027.01.01.2034
 
 - Meeting page (wp-proudcity#2575, WCAG 1.3.1, 4.1.2): the Share menu's `aria-labelledby` points at its trigger, the trigger is a button that starts collapsed, and each document preview iframe has a title and its own ID. `class="doc-preview"` replaces the shared `id="doc-preview"` as the CSS hook.

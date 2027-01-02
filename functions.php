@@ -696,15 +696,81 @@ function proud_text_color_on($hex)
     return \Proud\Core\proud_contrast_color($hex);
   }
 
+  return proud_color_luminance($hex) > 0.179 ? '#000000' : '#ffffff';
+}
+
+/**
+ * WCAG relative luminance of a color.
+ *
+ * @param string $hex A 6-digit hex color.
+ * @return float 0 (black) to 1 (white).
+ */
+function proud_color_luminance($hex)
+{
   $luminance = 0;
   $weights = ['r' => 0.2126, 'g' => 0.7152, 'b' => 0.0722];
-  foreach (hex_to_rgb($hex) as $channel => $value) {
+  foreach ((array) hex_to_rgb($hex) as $channel => $value) {
     $value /= 255;
     $value = $value <= 0.03928 ? $value / 12.92 : pow(($value + 0.055) / 1.055, 2.4);
     $luminance += $weights[$channel] * $value;
   }
 
-  return $luminance > 0.179 ? '#000000' : '#ffffff';
+  return $luminance;
+}
+
+/**
+ * WCAG contrast ratio between two colors.
+ *
+ * @param string $a A 6-digit hex color.
+ * @param string $b A 6-digit hex color.
+ * @return float 1 to 21.
+ */
+function proud_contrast_ratio($a, $b)
+{
+  $a = proud_color_luminance($a) + 0.05;
+  $b = proud_color_luminance($b) + 0.05;
+
+  return max($a, $b) / min($a, $b);
+}
+
+/**
+ * Whether white text on a background color misses WCAG's 4.5:1.
+ *
+ * @param string $hex A 6-digit hex color.
+ * @return boolean
+ */
+function proud_white_text_fails($hex)
+{
+  return proud_contrast_ratio($hex, '#ffffff') < 4.5;
+}
+
+/**
+ * Whether a background needs dark text; decides the light-background-* classes.
+ *
+ * Colors that already got dark text keep it, and white stays wherever it
+ * reaches 4.5:1, so only sites with unreadable text change.
+ *
+ * @param string $hex A 6-digit hex color.
+ * @return boolean
+ */
+function proud_needs_dark_text($hex)
+{
+  return is_light_color($hex) || proud_white_text_fails($hex);
+}
+
+/**
+ * Darkens a color in small steps until it reads at 4.5:1 as text on white.
+ *
+ * @param string $hex A 6-digit hex color.
+ * @return string The same color when it already passes.
+ */
+function proud_readable_on_white($hex)
+{
+  for ($i = 0; $i < 60 && proud_white_text_fails($hex); $i++) {
+    $hex = adjust_brightness($hex, -0.04);
+  }
+
+  return $hex;
 }
 
 /**
@@ -794,6 +860,18 @@ function proud_customize_css()
   $header_rgb = hex_to_rgb($navbar_background);
   if (proud_navbar_transparent()) {
     $navbar_background_rga = implode(',', $header_rgb);
+
+    // The bar and the Hero box are 80% opaque over a photo. Keep that only if the
+    // text still passes over the worst photo: white behind white text, black
+    // behind dark text.
+    if (!proud_needs_dark_text($navbar_background)) {
+      $worst_background = adjust_brightness($navbar_background, 0.2);
+      $navbar_text = '#ffffff';
+    } else {
+      $worst_background = adjust_brightness($navbar_background, -0.2);
+      $navbar_text = is_extra_light_color($navbar_background) ? '#434343' : '#000000';
+    }
+    $navbar_opacity = proud_contrast_ratio($navbar_text, $worst_background) < 4.5 ? '1' : '0.8';
   }
 
   // Set up navbar topbar
@@ -823,6 +901,9 @@ function proud_customize_css()
   // Text on a Primary background. Not the YIQ test above, which can fail 4.5:1.
   $primary_text = proud_text_color_on($color_primary);
   $primary_text_hover = proud_text_color_on($color_primary_hover);
+  $primary_inverse_text = proud_needs_dark_text($color_primary) ? '#000000' : '#ffffff';
+  $primary_on_white = proud_readable_on_white($color_primary);
+  $primary_on_white_hover = proud_readable_on_white($color_primary_hover);
 
   // Secondary links
   $color_secondary = proud_hex_theme_mod('color_secondary', $navbar_background);
@@ -833,6 +914,8 @@ function proud_customize_css()
     $color_secondary_hover = adjust_brightness($color_secondary, 0.15);
   }
   $color_secondary_rgb = hex_to_rgb($color_secondary);
+
+  $footer_actions_text = proud_needs_dark_text(proud_hex_theme_mod('color_footer_actions', '#FFFFFF')) ? '#000000' : '#ffffff';
 
   // Get PROUD json scss variables
 
@@ -912,6 +995,10 @@ function proud_customize_css()
     }
 
     <?php $menu_btn_fg = proud_text_color_on($link_color); ?>
+    body .navbar-external #menu-button:is(:hover, :focus-visible) .menu-button-label {
+      color: <?php echo esc_html($menu_btn_fg); ?>;
+    }
+
     #menu-button:hover .hamburger-bars,
     #menu-button:hover .hamburger-bars:before,
     #menu-button:hover .hamburger-bars:after,
@@ -935,14 +1022,14 @@ function proud_customize_css()
     }
 
     <?php if (proud_navbar_transparent()): ?>.jumbotron-inverse .jumbotron-bg {
-      background-color: rgba(<?php echo $navbar_background_rga ?>, 0.8) !important;
-      border-color: rgba(<?php echo $navbar_background_rga ?>, 0.8) !important;
+      background-color: rgba(<?php echo $navbar_background_rga ?>, <?php echo $navbar_opacity ?>) !important;
+      border-color: rgba(<?php echo $navbar_background_rga ?>, <?php echo $navbar_opacity ?>) !important;
     }
 
     @media screen and (min-width: <?php echo $proudSCSS['nav-fixed-top-min'] ?>) {
       .proud-navbar-transparent .navbar-external {
-        background-color: rgba(<?php echo $navbar_background_rga ?>, 0.8) !important;
-        border-color: rgba(<?php echo $navbar_background_rga ?>, 0.8) !important;
+        background-color: rgba(<?php echo $navbar_background_rga ?>, <?php echo $navbar_opacity ?>) !important;
+        border-color: rgba(<?php echo $navbar_background_rga ?>, <?php echo $navbar_opacity ?>) !important;
       }
 
       .scrolled.proud-navbar-transparent .navbar-external,
@@ -1000,6 +1087,10 @@ function proud_customize_css()
       background-color: <?php echo $color_secondary_hover ?> !important;
     }
 
+    .nav-contain .nav-pills li:not(.active) a:hover {
+      color: <?php echo esc_html(proud_text_color_on($color_secondary_hover)); ?> !important;
+    }
+
     .card-btn.card-inverse {
       box-shadow: none !important;
     }
@@ -1007,7 +1098,7 @@ function proud_customize_css()
     .card-btn.card-inverse,
     .card-btn.card-inverse a,
     .card-btn.card-inverse .h4 {
-      color: #fff !important;
+      color: <?php echo esc_html($primary_inverse_text); ?> !important;
     }
 
     .jumbo-header>.jumbotron:not(.jumbotron-image),
@@ -1037,10 +1128,54 @@ function proud_customize_css()
       color: <?php echo esc_html(proud_text_color_on(proud_hex_theme_mod('color_footer', '#333333'))); ?>;
     }
 
-    .light-background-footer footer.page-footer a.btn-primary,
-    body.proud-navbar-transparent.light-background-topnav .jumbotron.jumbotron-inverse.jumbotron-simple:not(.jumbotron-image),
-    body.proud-navbar-transparent.light-background-topnav .jumbotron.jumbotron-inverse.jumbotron-simple:not(.jumbotron-image) :is(h1, .h1, h2, .h2) {
-      color: <?php echo esc_html($primary_text); ?> !important;
+    /* The default hover color is off-white, which misses 4.5:1 on mid-tone bars. */
+    body:not(.light-background-topnav) .navbar-header-region .navbar-brand:is(:hover, :focus),
+    body:not(.light-background-topnav) .navbar-external .navbar-nav>li>a:is(:hover, :focus),
+    body:not(.light-background-topnav-topbar) .navbar-topbar .navbar-brand:is(:hover, :focus),
+    body:not(.light-background-topnav-topbar) .navbar-topbar .navbar-nav>li>a:is(:hover, :focus),
+    body:not(.light-background-footer-actions) .footer-actions .nav>li>a:not(.btn-primary):is(:hover, :focus, :active) {
+      color: #fff;
+    }
+
+    /* Below this the footer dropdowns open on the bar, not on a white menu. */
+    @media (max-width: 910px) {
+      body .footer-actions .nav>li a:not(.btn-primary):is(:hover, :focus, :active),
+      body.light-background-footer-actions .footer-actions .nav>li a:not(.btn-primary):is(:hover, :focus, :active) {
+        color: <?php echo esc_html($footer_actions_text); ?>;
+      }
+    }
+
+    .footer-actions li.gform_widget,
+    .footer-actions li.gform_widget :is(label, legend, h2, h3, h4, .h4) {
+      color: <?php echo esc_html($footer_actions_text); ?> !important;
+    }
+
+    /* Toolbar buttons lighten on hover, which weakens white text. */
+    body:not(.light-background-topnav) .navbar-external .navbar-btn:hover,
+    body:not(.light-background-topnav-topbar) .navbar-topbar .navbar-btn:hover {
+      background-color: rgba(0, 0, 0, 0.1);
+    }
+
+    /* The current page is 40% black by default, too dark for dark text. */
+    .light-background-topnav-topbar .navbar-topbar .navbar-nav>.active>a {
+      background: transparent;
+      text-decoration: underline;
+    }
+
+    body.proud-navbar-transparent.light-background-topnav .jumbotron.jumbotron-inverse .jumbotron-bg,
+    body.proud-navbar-transparent.light-background-topnav .jumbotron.jumbotron-inverse .jumbotron-bg :is(h1, .h1, h2, .h2, h3, .h3, h4, .h4, h5, .h5, h6, .h6) {
+      color: #000;
+    }
+
+    /* These sit on Primary, whatever color the area around them is. */
+    .btn-primary,
+    .jumbotron.jumbotron-inverse.jumbotron-simple:not(.jumbotron-image),
+    .jumbotron.jumbotron-inverse.jumbotron-simple:not(.jumbotron-image) :is(h1, .h1, h2, .h2, h3, .h3, h4, .h4, h5, .h5, h6, .h6, a:not(.btn):not(.card-btn)) {
+      color: <?php echo esc_html($primary_inverse_text); ?> !important;
+    }
+
+    .jumbotron.jumbotron-inverse.jumbotron-simple:not(.jumbotron-image) a:not(.btn):not(.card-btn) {
+      text-decoration: underline;
     }
 
     /* Meeting calendar default; no !important so a per-category inline color wins. */
@@ -1129,34 +1264,35 @@ function proud_customize_css()
     /* Service center icons */
     .action-box dl .h4 .fa,
     .action-box dl .h4 .fa:hover {
-      color: <?php echo  $color_primary ?>;
+      color: <?php echo esc_html($primary_on_white); ?>;
     }
 
     a.card-btn:hover,
     .widget-proud-social-app .nav-pills>li>a:hover {
-      color: <?php echo  $color_primary_hover ?>;
+      color: <?php echo esc_html($primary_on_white_hover); ?>;
   }
 
     a.card-btn:focus,
     a.card-btn:hover{
       background-color:<?php echo esc_html($color_primary); ?>;
+      color:<?php echo esc_html($primary_inverse_text); ?>;
     }
 
   a.card-btn:focus .h4,
   a.card-btn:hover .h4{
-    color:#FFF;
+    color:<?php echo esc_html($primary_inverse_text); ?>;
   }
 
     a.card-btn.card-inverse:focus,
     a.card-btn.card-inverse:hover {
       background-color:#FFF !important;
-      color:<?php echo $color_primary; ?> !important;
+      color:<?php echo esc_html($primary_on_white); ?> !important;
       border: 1px solid #FFF;
     }
 
     a.card-btn.card-inverse:focus .h4,
     a.card-btn.card-inverse:hover .h4 {
-      color:<?php echo $color_primary; ?> !important;
+      color:<?php echo esc_html($primary_on_white); ?> !important;
     }
 
     .card .social-card-header,

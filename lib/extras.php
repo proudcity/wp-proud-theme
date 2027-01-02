@@ -23,18 +23,18 @@ function body_class( $classes ) {
 
     // Process colors for lightness
 
-    $topnav_light               = is_light_color( get_theme_mod( 'color_topnav', '#000000' ) );
-    $topnav_light_extra         = is_extra_light_color( get_theme_mod( 'color_topnav', '#000000' ) );
-    $topbar_light               = is_light_color( get_theme_mod( 'color_nav_topbar', get_theme_mod( 'color_topnav', '#000000' ) ) );
-    $topbar_light_extra         = is_extra_light_color( get_theme_mod( 'color_nav_topbar', get_theme_mod( 'color_topnav', '#000000' ) ) );
-    $highlight_light            = is_light_color( get_theme_mod( 'color_highlight', '#333333' ) );
-    $highlight_light_extra      = is_extra_light_color( get_theme_mod( 'color_highlight', '#333333' ) );
-    $secondary_light            = is_light_color( get_theme_mod( 'color_secondary', get_theme_mod( 'color_topnav', '#000000' ) ) );
-    $secondary_light_extra      = is_extra_light_color( get_theme_mod( 'color_secondary', get_theme_mod( 'color_topnav', '#000000' ) ) );
-    $footer_light               = is_light_color( get_theme_mod( 'color_footer', '#333333' ) );
-    $footer_light_extra         = is_extra_light_color( get_theme_mod( 'color_footer', '#333333' ) );
-    $footer_actions_light       = is_light_color( get_theme_mod( 'color_footer_actions', '#FFFFFF' ) );
-    $footer_actions_light_extra = is_extra_light_color( get_theme_mod( 'color_footer_actions', '#FFFFFF' ) );
+    $topnav_light               = proud_needs_dark_text( proud_hex_theme_mod( 'color_topnav', '#000000' ) );
+    $topnav_light_extra         = is_extra_light_color( proud_hex_theme_mod( 'color_topnav', '#000000' ) );
+    $topbar_light               = proud_needs_dark_text( proud_hex_theme_mod( 'color_nav_topbar', get_theme_mod( 'color_topnav', '#000000' ) ) );
+    $topbar_light_extra         = is_extra_light_color( proud_hex_theme_mod( 'color_nav_topbar', get_theme_mod( 'color_topnav', '#000000' ) ) );
+    $highlight_light            = proud_needs_dark_text( proud_hex_theme_mod( 'color_highlight', '#333333' ) );
+    $highlight_light_extra      = is_extra_light_color( proud_hex_theme_mod( 'color_highlight', '#333333' ) );
+    $secondary_light            = proud_needs_dark_text( proud_hex_theme_mod( 'color_secondary', get_theme_mod( 'color_topnav', '#000000' ) ) );
+    $secondary_light_extra      = is_extra_light_color( proud_hex_theme_mod( 'color_secondary', get_theme_mod( 'color_topnav', '#000000' ) ) );
+    $footer_light               = proud_needs_dark_text( proud_hex_theme_mod( 'color_footer', '#333333' ) );
+    $footer_light_extra         = is_extra_light_color( proud_hex_theme_mod( 'color_footer', '#333333' ) );
+    $footer_actions_light       = proud_needs_dark_text( proud_hex_theme_mod( 'color_footer_actions', '#FFFFFF' ) );
+    $footer_actions_light_extra = is_extra_light_color( proud_hex_theme_mod( 'color_footer_actions', '#FFFFFF' ) );
 
     if ( $topnav_light ) {
         $classes[] = 'light-background-topnav';
