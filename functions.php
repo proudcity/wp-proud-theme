@@ -681,6 +681,33 @@ function hex_to_rgb($hex)
 }
 
 /**
+ * Black or white text, whichever contrasts more with a background color.
+ *
+ * Prefers wp-proud-core's helper. The same WCAG luminance test is repeated here
+ * because functions.php must not hard-depend on a plugin (see
+ * proud_hex_theme_mod()), and is_light_color() can pick a color under 4.5:1.
+ *
+ * @param string $hex A 6-digit hex color.
+ * @return string '#000000' or '#ffffff'.
+ */
+function proud_text_color_on($hex)
+{
+  if (function_exists('\\Proud\\Core\\proud_contrast_color')) {
+    return \Proud\Core\proud_contrast_color($hex);
+  }
+
+  $luminance = 0;
+  $weights = ['r' => 0.2126, 'g' => 0.7152, 'b' => 0.0722];
+  foreach (hex_to_rgb($hex) as $channel => $value) {
+    $value /= 255;
+    $value = $value <= 0.03928 ? $value / 12.92 : pow(($value + 0.055) / 1.055, 2.4);
+    $luminance += $weights[$channel] * $value;
+  }
+
+  return $luminance > 0.179 ? '#000000' : '#ffffff';
+}
+
+/**
  * Gets brightness value for color
  *
  * @param string $hex Supported formats: `#FFF`, `#FFFFFF`, `FFF`, `FFFFFF`
@@ -795,6 +822,10 @@ function proud_customize_css()
     $color_primary_hover = adjust_brightness($color_primary, 0.15);
   }
   $color_primary_rgb = hex_to_rgb($color_primary);
+
+  // Text on a Primary background. Not the YIQ test above, which can fail 4.5:1.
+  $primary_text = proud_text_color_on($color_primary);
+  $primary_text_hover = proud_text_color_on($color_primary_hover);
 
   // Secondary links
   $color_secondary = proud_hex_theme_mod('color_secondary', $navbar_background);
@@ -1036,15 +1067,8 @@ function proud_customize_css()
       background-color: <?php echo $color_primary ?>;
     }
 
-    .gform_wrapper .button,
-    .gform_button,
-    .gform_button:hover {
-      <?php if ($is_primary_light): ?><?php if ($is_primary_extra_light): ?>color: #434343;
-      <?php else: ?>color: #101010;
-      <?php endif; ?><?php else: ?>color: #fff;
-      <?php endif; ?>
-    }
-
+    <?php // The text color has to follow the !important background, or GF's own
+    // button colors (e.g. secondary Previous / Save & Continue) show through. ?>
     .gform_wrapper .button,
     .gform-theme.gform-theme--framework.gform_wrapper .button:where(:not(.gform-theme-no-framework):not(.gform-theme__disable):not(.gform-theme__disable *):not(.gform-theme__disable-framework):not(.gform-theme__disable-framework *)),
     .gform-theme.gform-theme--framework.gform_wrapper .gform-theme-button:not(.gform-theme-button--simple):where(:not(.gform-theme-no-framework):not(.gform-theme__disable):not(.gform-theme__disable *):not(.gform-theme__disable-framework):not(.gform-theme__disable-framework *)),
@@ -1055,6 +1079,7 @@ function proud_customize_css()
     .gform_button {
       background-color: <?php echo  $color_primary ?> !important;
       border-color: <?php echo  $color_primary ?> !important;
+      color: <?php echo esc_html($primary_text); ?> !important;
     }
 
     /* Form controls only get a border on hover. A background here bleeds into the native select option list. */
@@ -1077,6 +1102,12 @@ function proud_customize_css()
     .gform_button:hover {
       background-color: <?php echo  $color_primary_hover ?> !important;
       border-color: <?php echo  $color_primary_hover ?> !important;
+      color: <?php echo esc_html($primary_text_hover); ?> !important;
+    }
+
+    /* GF hides the button text behind its submit spinner with a plain color, which the !important above beats. */
+    .gform_wrapper .gform-has-spinner {
+      -webkit-text-fill-color: transparent;
     }
 
     a.card-btn,
