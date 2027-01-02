@@ -1,3 +1,10 @@
+## 2027.01.01.2056
+
+- Links in the footer actions dropdowns no longer turn white on their white menu on hover (wp-proudcity#3060, regression in 2027.01.01.2053, never on prod).
+- Headings and links in the photo Heroes follow the color of the box behind them (WCAG 1.4.3).
+
+References: https://github.com/proudcity/wp-proudcity/issues/3060
+
 ## 2027.01.01.2053
 
 - Text on mid-tone site colors reads at 4.5:1 (wp-proudcity#3060, WCAG 1.4.3). `proud_needs_dark_text()` replaces the lightness test behind the `light-background-*` body classes: backgrounds where white misses 4.5:1, like `#00A99D`, now get dark text. Sites whose white text already passes keep it. Dark text on light backgrounds is black instead of `#101010`.

@@ -856,6 +856,8 @@ function proud_customize_css()
   // Set up navbar background, allow transparent alter
   $navbar_background = proud_hex_theme_mod('color_topnav', '#000000');
 
+  $hero_box_text = proud_navbar_transparent() && proud_needs_dark_text($navbar_background) ? '#000000' : '#ffffff';
+
   // See below
   $header_rgb = hex_to_rgb($navbar_background);
   if (proud_navbar_transparent()) {
@@ -1133,7 +1135,7 @@ function proud_customize_css()
     body:not(.light-background-topnav) .navbar-external .navbar-nav>li>a:is(:hover, :focus),
     body:not(.light-background-topnav-topbar) .navbar-topbar .navbar-brand:is(:hover, :focus),
     body:not(.light-background-topnav-topbar) .navbar-topbar .navbar-nav>li>a:is(:hover, :focus),
-    body:not(.light-background-footer-actions) .footer-actions .nav>li>a:not(.btn-primary):is(:hover, :focus, :active) {
+    body:not(.light-background-footer-actions) .footer-actions .navbar-nav>li>a:not(.btn-primary):is(:hover, :focus, :active) {
       color: #fff;
     }
 
@@ -1162,9 +1164,14 @@ function proud_customize_css()
       text-decoration: underline;
     }
 
-    body.proud-navbar-transparent.light-background-topnav .jumbotron.jumbotron-inverse .jumbotron-bg,
-    body.proud-navbar-transparent.light-background-topnav .jumbotron.jumbotron-inverse .jumbotron-bg :is(h1, .h1, h2, .h2, h3, .h3, h4, .h4, h5, .h5, h6, .h6) {
-      color: #000;
+    /* The photo Heroes put text in a box: the navbar color when it is transparent, else 70% black. */
+    body .jumbotron.jumbotron-inverse .jumbotron-bg,
+    body .jumbotron.jumbotron-inverse .jumbotron-bg :is(h1, .h1, h2, .h2, h3, .h3, h4, .h4, h5, .h5, h6, .h6, a:not(.btn):not(.card-btn)) {
+      color: <?php echo esc_html($hero_box_text); ?> !important;
+    }
+
+    body .jumbotron.jumbotron-inverse .jumbotron-bg a:not(.btn):not(.card-btn) {
+      text-decoration: underline;
     }
 
     /* These sit on Primary, whatever color the area around them is. */
