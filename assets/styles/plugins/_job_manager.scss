@@ -2,6 +2,8 @@
 @use 'loaders/load-local' as *;
 @use 'loaders/bootstrap-mixins-bridge' as bs;
 
+// #2573: white label text needs 4.5:1. Gray 6.2:1, temporary 4.9:1,
+// internship 5.5:1.
 .job-type{
   @include bs.label-variant($gray);
 
@@ -13,14 +15,12 @@
     @include bs.label-variant($label-primary-bg);
   }
   &.part-time {
-    @include bs.label-variant($label-success-bg);
-    color:white;
-    background-color:#aeb0b5;
+    @include bs.label-variant($gray);
   }
   &.temporary {
-    @include bs.label-variant($label-warning-bg);
+    @include bs.label-variant(#8a6d3b);
   }
   &.internship {
-    @include bs.label-variant($label-info-bg);
+    @include bs.label-variant(#31708f);
   }
 }

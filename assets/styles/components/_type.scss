@@ -1,5 +1,14 @@
+@use 'loaders/load-local' as *;
+@use 'loaders/bootstrap-mixins-bridge' as bs;
+
 p:empty {
   display: none;
+}
+
+// #2573: Bootstrap's $gray-light label is 2.2:1 with white text. .label.label-default
+// also beats the sr-ca subtheme, which reloads .label-default after proud.css.
+.label.label-default {
+  @include bs.label-variant($gray);
 }
 
 .teaser-list {

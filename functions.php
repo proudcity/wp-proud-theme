@@ -1026,6 +1026,10 @@ function proud_customize_css()
       border-color: <?php echo  $color_primary ?> !important;
     }
 
+    .label-primary {
+      color: <?php echo esc_html($primary_text); ?> !important;
+    }
+
     /* Meeting calendar default; no !important so a per-category inline color wins. */
     .proud-meeting-calendar .fc-event {
       background-color: <?php echo $color_primary ?>;
