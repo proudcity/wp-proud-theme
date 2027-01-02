@@ -1,3 +1,14 @@
+## 2027.01.01.2034
+
+- Meeting page (wp-proudcity#2575, WCAG 1.3.1, 4.1.2): the Share menu's `aria-labelledby` points at its trigger, the trigger is a button that starts collapsed, and each document preview iframe has a title and its own ID. `class="doc-preview"` replaces the shared `id="doc-preview"` as the CSS hook.
+- Alert bar (wp-proudcity#2515): a bar with content is a region named "Site alert". Empty bars are unchanged. Removed the dead IE notice from `base.php`.
+- Gravity Forms buttons (wp-proudcity#3027, WCAG 1.4.3): Previous, Next, Submit and Save & Continue text is black or white, whichever contrasts more with the site's Primary color, in normal and hover states.
+- Hidden screen-reader text (wp-proudcity#2956): `.sr-only` text is black on white while hidden, so checkers stop measuring it against the navbar color. Focused skip links keep their style.
+- Content and job labels (wp-proudcity#2573, WCAG 1.4.3): category, part-time, temporary and internship labels now reach 4.5:1 with white text. Meeting table labels pick black or white against Primary.
+- Site colors with a `00` channel (wp-proudcity#3060, WCAG 1.4.3, 2.4.7): `get_color_lightness()` treated them as dark, so a color like `#FFCC00` got white text. Navbar active items, meeting calendar events and the menu button use the WCAG black/white pick. Light navbars and top bars show a focus outline again, and the open dropdown parent, footer links and buttons, and the simple Hero stay readable on light sites.
+
+References: https://github.com/proudcity/wp-proudcity/issues/2575, https://github.com/proudcity/wp-proudcity/issues/2515, https://github.com/proudcity/wp-proudcity/issues/3027, https://github.com/proudcity/wp-proudcity/issues/2956, https://github.com/proudcity/wp-proudcity/issues/2573, https://github.com/proudcity/wp-proudcity/issues/3060
+
 ## 2026.12.28.0845
 
 - WordPress 7.2 admin bar (wp-proudcity#3055): rebuilt `dist/styles/proud-vendor.css` and `editor.css` from proudcity-patterns so the WordPress logo's `.ab-icon` is hidden. 7.2 renders it as an inline SVG, which the old `:before { content: none }` rule did not reach.
